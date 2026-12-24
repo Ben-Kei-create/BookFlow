@@ -2,7 +2,7 @@
 // 青空文庫パーサーのユニットテスト
 
 import XCTest
-@testable import ShioriCore
+@testable import Shiori
 
 final class AozoraBunkoParserTests: XCTestCase {
 
