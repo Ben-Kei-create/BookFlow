@@ -64,7 +64,7 @@ final class ReadingLogViewModel: ObservableObject {
             // ページ数に応じて結晶の数を決定（10ページごとに1つ）
             let count = max(1, record.pagesRead / 10)
 
-            for i in 0..<count {
+            for _ in 0..<count {
                 let crystal = CrystalData(
                     id: UUID(),
                     type: type,

@@ -47,13 +47,13 @@ final class AozoraBunkoDownloader {
             textURL: "https://www.aozora.gr.jp/cards/000148/files/773_14560.html"
         ),
         AozoraEntry(
-            aozoraId: "127_150",
+            aozoraId: "127_15260",
             title: "羅生門",
             author: "芥川龍之介",
             textURL: "https://www.aozora.gr.jp/cards/000879/files/127_15260.html"
         ),
         AozoraEntry(
-            aozoraId: "1177_52012",
+            aozoraId: "92_14545",
             title: "蜘蛛の糸",
             author: "芥川龍之介",
             textURL: "https://www.aozora.gr.jp/cards/000879/files/92_14545.html"
@@ -65,13 +65,13 @@ final class AozoraBunkoDownloader {
             textURL: "https://www.aozora.gr.jp/cards/000148/files/789_14547.html"
         ),
         AozoraEntry(
-            aozoraId: "46868_29420",
+            aozoraId: "301_14912",
             title: "人間失格",
             author: "太宰治",
             textURL: "https://www.aozora.gr.jp/cards/000035/files/301_14912.html"
         ),
         AozoraEntry(
-            aozoraId: "1779_8",
+            aozoraId: "43754_17659",
             title: "注文の多い料理店",
             author: "宮沢賢治",
             textURL: "https://www.aozora.gr.jp/cards/000081/files/43754_17659.html"

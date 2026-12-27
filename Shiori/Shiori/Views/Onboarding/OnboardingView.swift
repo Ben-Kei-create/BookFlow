@@ -25,13 +25,13 @@ struct OnboardingView: View {
         OnboardingStep(
             icon: "waveform",
             title: "物語が息づく",
-            description: "文章の感情に合わせて\n背景と音が変化します。",
+            description: "文章の感情に合わせて\n背景と手ざわりが変化します。",
             accentColor: ShioriColors.dustyBlue
         ),
         OnboardingStep(
             icon: "sparkles",
             title: "共感が光る",
-            description: "他の読者が心を動かされた\n一節が、蛍のように光ります。",
+            description: "心に残った一節をダブルタップすると、\n蛍のように光ります。",
             accentColor: ShioriColors.dustyRose
         ),
     ]

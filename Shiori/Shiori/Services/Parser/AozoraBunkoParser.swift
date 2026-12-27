@@ -41,8 +41,11 @@ final class AozoraBunkoParser {
         // Shift-JIS でデコード（失敗した場合は UTF-8 を試行）
         let rawText = decodeText(from: data)
 
+        // HTML版は本文領域だけを先に抜き出す
+        let sourceText = extractMainTextIfHTML(rawText)
+
         // 青空文庫フォーマットのクリーニング
-        let cleanedText = cleanAozoraFormat(rawText)
+        let cleanedText = cleanAozoraFormat(sourceText)
 
         // ヘッダー・フッターの除去
         let bodyText = extractBody(from: cleanedText)
@@ -65,12 +68,13 @@ final class AozoraBunkoParser {
         title: String,
         author: String
     ) -> Book {
-        let cleanedText = cleanAozoraFormat(text)
-        let pages = paginateText(cleanedText)
+        let cleanedText = cleanAozoraFormat(extractMainTextIfHTML(text))
+        let bodyText = extractBody(from: cleanedText)
+        let pages = paginateText(bodyText)
         return Book(
             title: title,
             author: author,
-            content: cleanedText,
+            content: bodyText,
             pages: pages
         )
     }
@@ -113,13 +117,33 @@ final class AozoraBunkoParser {
 
     // MARK: - 青空文庫フォーマットのクリーニング
 
+    /// HTML版の本文領域（main_text）だけを取り出す
+    private func extractMainTextIfHTML(_ text: String) -> String {
+        let normalized = text.replacingOccurrences(of: "\r\n", with: "\n")
+            .replacingOccurrences(of: "\r", with: "\n")
+
+        guard let start = normalized.range(of: "<div class=\"main_text\">") else {
+            return normalized
+        }
+
+        let afterStart = normalized[start.upperBound...]
+        if let biblio = afterStart.range(of: "<div class=\"bibliographical_information\">") {
+            return String(afterStart[..<biblio.lowerBound])
+        }
+        if let notes = afterStart.range(of: "<div class=\"notation_notes\">") {
+            return String(afterStart[..<notes.lowerBound])
+        }
+        return String(afterStart)
+    }
+
     /// 青空文庫特有のフォーマットタグを除去する
     /// HTMLファイルの場合はHTMLタグも除去する
     private func cleanAozoraFormat(_ text: String) -> String {
-        var result = text
+        var result = text.replacingOccurrences(of: "\r\n", with: "\n")
+            .replacingOccurrences(of: "\r", with: "\n")
 
         // HTMLタグの除去（青空文庫のHTML版に対応）
-        if result.contains("<html") || result.contains("<HTML") || result.contains("<body") {
+        if result.contains("<") {
             result = stripHTMLTags(result)
         }
 
@@ -206,7 +230,9 @@ final class AozoraBunkoParser {
         result = result.replacingOccurrences(of: "&gt;", with: ">")
         result = result.replacingOccurrences(of: "&quot;", with: "\"")
         result = result.replacingOccurrences(of: "&nbsp;", with: " ")
+        result = result.replacingOccurrences(of: "&#160;", with: " ")
         result = result.replacingOccurrences(of: "&#x3000;", with: "　")
+        result = result.replacingOccurrences(of: "&#12288;", with: "　")
 
         return result
     }

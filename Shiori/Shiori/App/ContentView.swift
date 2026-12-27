@@ -7,6 +7,7 @@ import SwiftUI
 
 struct ContentView: View {
     // MARK: - 状態
+    @EnvironmentObject private var libraryViewModel: LibraryViewModel
     @EnvironmentObject private var readingLogViewModel: ReadingLogViewModel
     @State private var selectedTab: AppTab = .library
     @State private var isReading = false
@@ -33,8 +34,8 @@ struct ContentView: View {
                 // 没入型リーダー（タブバー非表示）
                 ReaderView(
                     book: book,
-                    onDismiss: { record in
-                        // 読書記録を保存
+                    onDismiss: { record, page in
+                        libraryViewModel.updateReadingProgress(bookId: book.id, page: page)
                         if let record = record {
                             readingLogViewModel.addRecord(record)
                         }

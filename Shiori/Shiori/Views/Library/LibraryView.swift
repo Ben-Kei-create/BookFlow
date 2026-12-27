@@ -245,15 +245,27 @@ struct AozoraCatalogSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView {
-                LazyVStack(spacing: 12) {
-                    ForEach(AozoraBunkoDownloader.catalog) { entry in
-                        catalogRow(entry: entry)
+                VStack(spacing: 20) {
+                    LazyVStack(spacing: 12) {
+                        ForEach(AozoraBunkoDownloader.catalog) { entry in
+                            catalogRow(entry: entry)
+                        }
                     }
+
+                    catalogAttribution
                 }
                 .padding(24)
             }
             .background(ShioriColors.kinari)
             .navigationTitle("青空文庫")
+            .alert("ダウンロードできませんでした", isPresented: Binding(
+                get: { errorMessage != nil },
+                set: { if !$0 { errorMessage = nil } }
+            )) {
+                Button("閉じる", role: .cancel) { errorMessage = nil }
+            } message: {
+                Text(errorMessage ?? "")
+            }
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -265,9 +277,25 @@ struct AozoraCatalogSheet: View {
         }
     }
 
+    /// 青空文庫の帰属とパブリックドメインの説明
+    private var catalogAttribution: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(AppLinks.publicDomainNotice)
+                .font(ShioriTypography.caption())
+                .foregroundColor(ShioriColors.warmGray)
+                .fixedSize(horizontal: false, vertical: true)
+
+            Link("青空文庫のサイトを開く", destination: AppLinks.aozoraBunko)
+                .font(ShioriTypography.caption())
+                .foregroundColor(ShioriColors.dustyBlue)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, 8)
+    }
+
     /// カタログ内の1作品行
     private func catalogRow(entry: AozoraEntry) -> some View {
-        let isAlreadyDownloaded = viewModel.books.contains { $0.title == entry.title }
+        let isAlreadyDownloaded = viewModel.hasDownloadedFullText(for: entry)
         let isDownloading = downloadingId == entry.id
 
         return HStack {
@@ -312,7 +340,7 @@ struct AozoraCatalogSheet: View {
                 let downloader = AozoraBunkoDownloader()
                 let book = try await downloader.download(entry: entry)
                 await MainActor.run {
-                    viewModel.books.append(book)
+                    viewModel.addDownloadedBook(book)
                     downloadingId = nil
                 }
             } catch {

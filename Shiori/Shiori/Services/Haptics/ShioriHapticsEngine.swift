@@ -79,7 +79,7 @@ final class ShioriHapticsEngine {
     /// 通常: しっとりした紙の感触
     /// シリアス: ザラザラした重い紙
     /// ポジティブ: 軽やかでさらさらした紙
-    private func createPageTurnPattern(sentiment: PageSentiment) -> CHHapticPattern {
+    private func createPageTurnPattern(sentiment: PageSentiment) throws -> CHHapticPattern {
         var events: [CHHapticEvent] = []
 
         switch sentiment.theme {
@@ -140,7 +140,7 @@ final class ShioriHapticsEngine {
             ))
         }
 
-        return try! CHHapticPattern(events: events, parameters: [])
+        return try CHHapticPattern(events: events, parameters: [])
     }
 
     // MARK: - 心音ハプティクス（闇テーマ持続）

@@ -61,4 +61,21 @@ final class AozoraBunkoParserTests: XCTestCase {
         XCTAssertFalse(book.content.contains("底本"))
         XCTAssertTrue(book.content.contains("本文テキスト"))
     }
+
+    // MARK: - HTML本文抽出テスト
+
+    func testExtractHTMLMainText() {
+        let html = """
+        <html><body>
+        <h1>作品名</h1>
+        <div class="main_text"><br />ある日の暮方の事である。<br /></div>
+        <div class="bibliographical_information">底本：「作品集」</div>
+        </body></html>
+        """
+        let book = parser.parseFromString(text: html, title: "羅生門", author: "芥川龍之介")
+        XCTAssertTrue(book.content.contains("ある日の暮方の事である。"))
+        XCTAssertFalse(book.content.contains("底本"))
+        XCTAssertFalse(book.content.contains("作品名"))
+        XCTAssertFalse(book.pages.isEmpty)
+    }
 }

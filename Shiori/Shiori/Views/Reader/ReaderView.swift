@@ -11,7 +11,7 @@ import SpriteKit
 struct ReaderView: View {
     // MARK: - プロパティ
     @StateObject private var viewModel: ReaderViewModel
-    let onDismiss: (ReadingRecord?) -> Void
+    let onDismiss: (ReadingRecord?, Int) -> Void
 
     /// ドラッグ状態の追跡（抵抗制御用）
     @GestureState private var dragOffset: CGFloat = 0
@@ -22,7 +22,7 @@ struct ReaderView: View {
     /// SpriteKitシーン参照（テーマ切り替え用）
     @State private var backgroundScene: ImmersiveBackgroundScene?
 
-    init(book: Book, onDismiss: @escaping (ReadingRecord?) -> Void) {
+    init(book: Book, onDismiss: @escaping (ReadingRecord?, Int) -> Void) {
         _viewModel = StateObject(wrappedValue: ReaderViewModel(book: book))
         self.onDismiss = onDismiss
     }
@@ -181,9 +181,8 @@ struct ReaderView: View {
             // トップバー
             HStack {
                 Button {
-                    // 読書セッション記録を生成して返す
                     let record = viewModel.createReadingRecord()
-                    onDismiss(record)
+                    onDismiss(record, viewModel.currentPageIndex)
                 } label: {
                     Image(systemName: "chevron.left")
                         .font(.system(size: 18, weight: .light))
@@ -199,15 +198,8 @@ struct ReaderView: View {
 
                 Spacer()
 
-                // PencilKit メモボタン（プレースホルダー）
-                Button {
-                    // TODO: PencilKit手書きメモレイヤーを開く
-                } label: {
-                    Image(systemName: "pencil.tip")
-                        .font(.system(size: 18, weight: .light))
-                        .foregroundColor(ShioriColors.inkBlack)
-                        .padding(12)
-                }
+                Color.clear
+                    .frame(width: 42, height: 42)
             }
             .padding(.horizontal, 8)
             .padding(.top, 48)
