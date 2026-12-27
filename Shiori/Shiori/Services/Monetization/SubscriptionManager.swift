@@ -6,7 +6,7 @@ import SwiftUI
 import StoreKit
 
 /// サブスクリプション・広告管理マネージャ
-/// MVP版ではスタブ実装。リリース時にStoreKit 2 / AdMob SDKと統合する
+/// 1.0 では課金も広告も提供しない。StoreKit の購入APIは画面から呼ばない
 @MainActor
 final class SubscriptionManager: ObservableObject {
 
@@ -29,16 +29,11 @@ final class SubscriptionManager: ObservableObject {
     // MARK: - 初期化
 
     init() {
-        // MVP版: デフォルトは広告あり
-        isImmersiveModeActive = false
-
-        // StoreKit 2 のトランザクションリスナーを開始
-        Task {
-            await listenForTransactions()
-        }
+        // 1.0 では課金・広告を提供しない
+        isImmersiveModeActive = true
     }
 
-    // MARK: - StoreKit 2（プレースホルダー）
+    // MARK: - StoreKit 2（1.0では画面から呼ばない）
 
     /// 利用可能なプロダクトを取得する
     func loadProducts() async {

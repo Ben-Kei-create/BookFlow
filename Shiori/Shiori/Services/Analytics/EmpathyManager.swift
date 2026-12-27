@@ -1,11 +1,11 @@
 // EmpathyManager.swift
 // 共感（いいね）データの管理
-// Firebase Firestore との同期を担当する（MVP版はローカルストレージ）
+// 1.0 では端末内の UserDefaults に保存する
 
 import Foundation
 
 /// 共感データの管理マネージャ
-/// MVP版ではUserDefaultsに保存し、将来的にFirestoreと同期する
+/// 共感マークを端末内に保存する
 final class EmpathyManager {
 
     // MARK: - ストレージキー
@@ -63,15 +63,5 @@ final class EmpathyManager {
     private func saveMarks() {
         guard let data = try? JSONEncoder().encode(marks) else { return }
         UserDefaults.standard.set(data, forKey: storageKey)
-    }
-
-    // MARK: - Firebase同期（将来実装）
-
-    /// Firestoreとの同期（プレースホルダー）
-    /// MVP後にFirebase SDKを統合する際に実装する
-    func syncWithFirestore() async {
-        // TODO: Firestore から共感データを取得し、ローカルとマージする
-        // let db = Firestore.firestore()
-        // let snapshot = try await db.collection("empathy").getDocuments()
     }
 }

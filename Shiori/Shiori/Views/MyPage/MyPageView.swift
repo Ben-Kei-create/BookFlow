@@ -25,6 +25,9 @@ struct MyPageView: View {
                 // 最近の読書記録
                 recentRecords
 
+                // サポート・プライバシー・青空文庫の帰属
+                aboutSection
+
                 Spacer()
                     .frame(height: 100)
             }
@@ -185,6 +188,36 @@ struct MyPageView: View {
                 }
             }
         }
+    }
+
+    // MARK: - アプリ情報
+
+    /// サポート、プライバシーポリシー、青空文庫の帰属
+    private var aboutSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("このアプリについて")
+                .font(ShioriTypography.authorName())
+                .foregroundColor(ShioriColors.warmGray)
+
+            Text(AppLinks.publicDomainNotice)
+                .font(ShioriTypography.caption())
+                .foregroundColor(ShioriColors.warmGray.opacity(0.8))
+                .fixedSize(horizontal: false, vertical: true)
+
+            Link("サポート", destination: AppLinks.support)
+                .font(ShioriTypography.button())
+                .foregroundColor(ShioriColors.dustyBlue)
+
+            Link("プライバシーポリシー", destination: AppLinks.privacy)
+                .font(ShioriTypography.button())
+                .foregroundColor(ShioriColors.dustyBlue)
+
+            Link("青空文庫", destination: AppLinks.aozoraBunko)
+                .font(ShioriTypography.button())
+                .foregroundColor(ShioriColors.dustyBlue)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 24)
     }
 }
 

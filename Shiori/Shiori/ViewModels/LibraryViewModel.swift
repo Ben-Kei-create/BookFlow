@@ -27,7 +27,10 @@ final class LibraryViewModel: ObservableObject {
     // MARK: - 初期化
 
     init() {
-        loadSampleBooks()
+        if !loadPersistedBooks() {
+            loadSampleBooks()
+            persistBooks()
+        }
     }
 
     // MARK: - サンプルデータ
@@ -65,29 +68,59 @@ final class LibraryViewModel: ObservableObject {
         books = [gingatetsudo, hashireMerosu, kokoro, rashomon]
     }
 
-    // MARK: - 青空文庫ダウンロード（将来実装）
+    // MARK: - 書籍の追加と読書位置
 
-    /// 青空文庫APIから書籍をダウンロードする（プレースホルダー）
-    func downloadBook(aozoraId: String) async {
-        isLoading = true
-        errorMessage = nil
-
-        // TODO: 青空文庫のテキストファイルURLからダウンロード
-        // let url = URL(string: "https://www.aozora.gr.jp/...")!
-        // let (data, _) = try await URLSession.shared.data(from: url)
-        // let book = parser.parse(data: data, title: ..., author: ...)
-        // books.append(book)
-
-        isLoading = false
+    /// カタログから取得した作品をライブラリへ追加する
+    /// 同じ作品の抜粋がある場合は全文で置き換える
+    func addDownloadedBook(_ book: Book) {
+        if let aozoraId = book.aozoraId,
+           let index = books.firstIndex(where: { $0.aozoraId == aozoraId }) {
+            books[index] = book
+        } else if let index = books.firstIndex(where: { $0.title == book.title && $0.author == book.author }) {
+            books[index] = book
+        } else {
+            books.append(book)
+        }
+        persistBooks()
     }
 
-    // MARK: - 書籍の読書位置を保存
+    /// 指定作品が全文ダウンロード済みかどうか
+    func hasDownloadedFullText(for entry: AozoraEntry) -> Bool {
+        books.contains { $0.aozoraId == entry.aozoraId }
+    }
 
     /// 書籍の現在のページ位置を更新して保存する
     func updateReadingProgress(bookId: UUID, page: Int) {
         if let index = books.firstIndex(where: { $0.id == bookId }) {
             books[index].currentPage = page
+            persistBooks()
         }
+    }
+
+    // MARK: - 永続化
+
+    private var libraryFileURL: URL {
+        let directory = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("Shiori", isDirectory: true)
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        return directory.appendingPathComponent("library.json")
+    }
+
+    @discardableResult
+    private func loadPersistedBooks() -> Bool {
+        let url = libraryFileURL
+        guard FileManager.default.fileExists(atPath: url.path),
+              let data = try? Data(contentsOf: url),
+              let decoded = try? JSONDecoder().decode([Book].self, from: data),
+              !decoded.isEmpty
+        else { return false }
+        books = decoded
+        return true
+    }
+
+    private func persistBooks() {
+        guard let data = try? JSONEncoder().encode(books) else { return }
+        try? data.write(to: libraryFileURL, options: [.atomic])
     }
 }
 
